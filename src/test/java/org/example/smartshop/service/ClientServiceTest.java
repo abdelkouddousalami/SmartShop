@@ -43,15 +43,15 @@ class ClientServiceTest {
     void setUp() {
         User user = User.builder()
                 .id(1L)
-                .username("amine")
+                .username("abdo")
                 .password("password")
                 .role(UserRole.CLIENT)
                 .build();
 
         testClient = Client.builder()
                 .id(1L)
-                .nom("Amine")
-                .email("amine@example.com")
+                .nom("abdo")
+                .email("abdo@example.com")
                 .niveauFidelite(CustomerTier.BASIC)
                 .totalOrders(0)
                 .totalSpent(0.0)
@@ -64,12 +64,12 @@ class ClientServiceTest {
         // Given
         ClientCreateRequest request = new ClientCreateRequest();
         request.setNom("Amine");
-        request.setEmail("amine@example.com");
-        request.setUsername("amine");
+        request.setEmail("abdo@example.com");
+        request.setUsername("abdo");
         request.setPassword("password");
 
-        when(userRepository.existsByUsername("amine")).thenReturn(false);
-        when(clientRepository.existsByEmail("amine@example.com")).thenReturn(false);
+        when(userRepository.existsByUsername("abdo")).thenReturn(false);
+        when(clientRepository.existsByEmail("abdo@example.com")).thenReturn(false);
         when(clientRepository.save(any(Client.class))).thenReturn(testClient);
 
         // When
@@ -78,7 +78,7 @@ class ClientServiceTest {
         // Then
         assertNotNull(result);
         assertEquals("Amine", result.getNom());
-        assertEquals("amine@example.com", result.getEmail());
+        assertEquals("abdo@example.com", result.getEmail());
         assertEquals(CustomerTier.BASIC, result.getNiveauFidelite());
         assertEquals(0, result.getTotalOrders());
         assertEquals(0.0, result.getTotalSpent());
@@ -88,9 +88,9 @@ class ClientServiceTest {
     void testCreateClient_UsernameExists() {
         // Given
         ClientCreateRequest request = new ClientCreateRequest();
-        request.setUsername("amine");
+        request.setUsername("abdo");
 
-        when(userRepository.existsByUsername("amine")).thenReturn(true);
+        when(userRepository.existsByUsername("abdo")).thenReturn(true);
 
         // When & Then
         RuntimeException exception = assertThrows(RuntimeException.class, 
@@ -102,11 +102,11 @@ class ClientServiceTest {
     void testCreateClient_EmailExists() {
         // Given
         ClientCreateRequest request = new ClientCreateRequest();
-        request.setUsername("amine");
-        request.setEmail("amine@example.com");
+        request.setUsername("abdo");
+        request.setEmail("abdo@example.com");
 
-        when(userRepository.existsByUsername("amine")).thenReturn(false);
-        when(clientRepository.existsByEmail("amine@example.com")).thenReturn(true);
+        when(userRepository.existsByUsername("abdo")).thenReturn(false);
+        when(clientRepository.existsByEmail("abdo@example.com")).thenReturn(true);
 
         // When & Then
         RuntimeException exception = assertThrows(RuntimeException.class, 
