@@ -33,7 +33,6 @@ public class OrderService {
     public Order createOrder(OrderCreateRequest request) {
         Client client = clientService.getClientById(request.getClientId());
         
-        // Validate stock availability
         for (OrderItemRequest itemRequest : request.getItems()) {
             Product product = productService.getProductById(itemRequest.getProductId());
             if (product.getStock() < itemRequest.getQuantite()) {
@@ -49,7 +48,6 @@ public class OrderService {
                 .orderItems(new ArrayList<>())
                 .build();
 
-        // Create order items and calculate subtotal
         BigDecimal sousTotal = BigDecimal.ZERO;
         for (OrderItemRequest itemRequest : request.getItems()) {
             Product product = productService.getProductById(itemRequest.getProductId());
@@ -66,7 +64,6 @@ public class OrderService {
             sousTotal = sousTotal.add(orderItem.getTotalLigne());
         }
 
-        // Calculate discounts
         BigDecimal montantRemise = calculateDiscount(client.getNiveauFidelite(), sousTotal, request.getCodePromo());
         BigDecimal montantHT = sousTotal.subtract(montantRemise);
         BigDecimal tva = montantHT.multiply(BigDecimal.valueOf(taxRate));
@@ -81,7 +78,6 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
-        // Update stock
         for (OrderItemRequest itemRequest : request.getItems()) {
             productService.updateStock(itemRequest.getProductId(), itemRequest.getQuantite());
         }
@@ -92,12 +88,10 @@ public class OrderService {
     private BigDecimal calculateDiscount(CustomerTier tier, BigDecimal sousTotal, String codePromo) {
         BigDecimal discount = BigDecimal.ZERO;
         
-        // Loyalty discount
         if (tier != CustomerTier.BASIC && sousTotal.compareTo(BigDecimal.valueOf(tier.getMinThreshold())) >= 0) {
             discount = sousTotal.multiply(BigDecimal.valueOf(tier.getDiscountRate()));
         }
         
-        // Promo code discount
         if (codePromo != null && codePromo.matches("PROMO-[A-Z0-9]{4}")) {
             discount = discount.add(sousTotal.multiply(BigDecimal.valueOf(0.05)));
         }
@@ -144,7 +138,6 @@ public class OrderService {
         
         order.setStatut(OrderStatus.CANCELED);
         
-        // Restore stock
         for (OrderItem item : order.getOrderItems()) {
             Product product = item.getProduct();
             product.setStock(product.getStock() + item.getQuantite());

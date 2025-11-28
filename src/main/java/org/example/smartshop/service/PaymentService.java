@@ -28,19 +28,16 @@ public class PaymentService {
     public Payment addPayment(PaymentRequest request) {
         Order order = orderService.getOrderById(request.getOrderId());
         
-        // Validate cash limit
-        if (request.getTypePaiement() == PaymentType.ESPECES && 
+        if (request.getTypePaiement() == PaymentType.ESPECES &&
             request.getMontant().compareTo(cashLimit) > 0) {
             throw new RuntimeException("Cash payment exceeds legal limit of " + cashLimit + " DH");
         }
         
-        // Validate payment amount doesn't exceed remaining amount
         BigDecimal remainingAmount = order.getMontantRestant();
         if (request.getMontant().compareTo(remainingAmount) > 0) {
             throw new RuntimeException("Payment amount exceeds remaining amount");
         }
         
-        // Get next payment number
         List<Payment> existingPayments = paymentRepository.findByOrderIdOrderByNumeroPaiement(request.getOrderId());
         int nextPaymentNumber = existingPayments.size() + 1;
         
@@ -61,7 +58,6 @@ public class PaymentService {
         
         Payment savedPayment = paymentRepository.save(payment);
         
-        // Update order remaining amount
         updateOrderRemainingAmount(order);
         
         return savedPayment;
@@ -86,7 +82,6 @@ public class PaymentService {
         
         Payment savedPayment = paymentRepository.save(payment);
         
-        // Update order remaining amount
         updateOrderRemainingAmount(payment.getOrder());
         
         return savedPayment;
